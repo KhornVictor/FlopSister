@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+shop:
+  jwt:
+    secret: d307c9c1f755bcd6e639afa24eb8709607a750646da69187ed041310c622c3f3   # 32+ bytes, tests only
+  price-api:
+    base-url: http://localhost:9999
