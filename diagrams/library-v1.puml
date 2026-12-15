@@ -1,0 +1,82 @@
+
+@startuml library-v1
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' ==============================
+' PRIMARY ACTORS
+' ==============================
+actor Member
+actor Librarian
+actor Visitor
+
+' ==============================
+' SUPPORTING ACTORS
+' ==============================
+actor "University IdP" as IdP <<system>>
+actor CampusPay <<system>>
+actor "Mail relay" as MailRelay <<system>>
+actor Time <<system>>
+
+' ==============================
+' SYSTEM BOUNDARY AND USE CASES
+' ==============================
+rectangle "Campus Library System" {
+
+    usecase "Borrow book" as UC01
+    usecase "Return book" as UC02
+    usecase "Reserve book" as UC03
+    usecase "Pay fine" as UC04
+    usecase "Search catalogue" as UC05
+    usecase "View my account" as UC06
+    usecase "Manage catalogue" as UC07
+    usecase "Extend loan" as UC08
+    usecase "Waive fine" as UC09
+    usecase "Send due-date reminders" as UC10
+}
+
+' ==============================
+' MEMBER ASSOCIATIONS
+' ==============================
+Member -- UC01
+Member -- UC02
+Member -- UC03
+Member -- UC04
+Member -- UC05
+Member -- UC06
+
+' ==============================
+' LIBRARIAN ASSOCIATIONS
+' ==============================
+Librarian -- UC07
+Librarian -- UC08
+Librarian -- UC09
+
+' ==============================
+' VISITOR ASSOCIATION
+' ==============================
+Visitor -- UC05
+
+' ==============================
+' UNIVERSITY IDP ASSOCIATIONS
+' ==============================
+IdP -- UC01
+IdP -- UC02
+IdP -- UC03
+IdP -- UC04
+IdP -- UC06
+
+' ==============================
+' OTHER SUPPORTING ASSOCIATIONS
+' ==============================
+CampusPay -- UC04
+
+MailRelay -- UC03
+MailRelay -- UC04
+MailRelay -- UC10
+
+Time -- UC10
+
+@enduml
