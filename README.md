@@ -152,3 +152,40 @@ Three things that are easy to miss:
 ```
 
 Describe here how to run your end-to-end test when you do the challenge.
+## Task 2 — Parameterized and Repeated Tests
+
+This task adds parameterized tests and repeated tests using JUnit 5.
+
+### Parameterized tests
+
+Implemented in `PricingRulesParamTest.java`:
+
+- `@CsvSource` — tests VAT rates for DE, FR, IE, and an empty country.
+- `@CsvFileSource` — reads tax calculation test cases from `src/test/resources/fixtures/tax-rates.csv`.
+- `@MethodSource` — tests discount calculations, including 0%, 15%, 50%, 100%, and 33% discounts.
+- `@NullAndEmptySource` and `@ValueSource` — verify that null, empty, and blank SKUs are rejected.
+- `@EnumSource` — verifies that PAID, SHIPPED, and CANCELLED orders are not editable, while NEW orders remain editable.
+
+### Repeated tests
+
+Implemented in `IdGeneratorTest.java`:
+
+- Uses `@RepeatedTest` to generate and validate 200 order IDs.
+- Checks that each ID matches the format `ORD-[0-9A-Z]{8}`.
+- Checks that all generated IDs are unique.
+
+### Test results
+
+Command used:
+
+```bash
+./mvnw clean verify
+```
+
+| Test class | Tests | Failures | Errors |
+|---|---:|---:|---:|
+| IdGeneratorTest | 200 | 0 | 0 |
+| PricingRulesParamTest | 21 | 0 | 0 |
+| **Total (selected tests)** | **221** | **0** | **0** |
+
+**Result:** BUILD SUCCESS.
