@@ -10,11 +10,40 @@ Do not fix them yet: write down the class, what you expected and what happened. 
 
 ## Task 3: the strict-stubs failure
 
-Paste the `UnnecessaryStubbingException` message here, then say how you fixed the test.
+I created a temporary test named StrictStubsDemoTest.java to demonstrate Mockito Strict Stubs.
 
-```text
+I intentionally configured an unused stub:
 
-```
+when(repo.countByPriceCentsLessThan(1000))
+        .thenReturn(5L);
+
+The test did not call this mocked method.
+
+I ran: ./mvnw -Dtest=StrictStubsDemoTest test
+
+Test result
+
+The test produced the expected UnnecessaryStubbingException.
+
+Exception excerpt: org.mockito.exceptions.misusing.UnnecessaryStubbingException:
+
+Unnecessary stubbings detected.
+Clean & maintainable test code requires zero unnecessary code.
+
+Following stubbings are unnecessary:
+1. -> at edu.itc.shop.service.StrictStubsDemoTest.demonstratesUnusedStubbing(StrictStubsDemoTest.java:19)
+
+Please remove unnecessary stubbings or use 'lenient' strictness.
+
+Explanation
+
+Mockito Strict Stubs detects unnecessary stubbing when a mock is configured but the stubbed method is never used.
+
+This helps keep unit tests clean and maintainable.
+
+Resolution
+
+After recording the demonstration, I removed the temporary StrictStubsDemoTest.java file. The final test suite should pass without unnecessary stubbing.
 
 ## Task 4: how long do the tests take?
 
