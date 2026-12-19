@@ -49,10 +49,11 @@ After recording the demonstration, I removed the temporary StrictStubsDemoTest.j
 
 | Test class | Kind | Time |
 |------------|------|------|
-| MoneyTest | unit | |
-| ProductControllerTest | web slice | |
-| ProductRepositoryTest | JPA slice | |
-| JwtFilterTest | web slice with security | |
+| MoneyTest | unit | 0.088 s |
+| ProductControllerTest | web slice | 0.646 s |
+| ProductRepositoryTest | JPA slice | 0.190 s |
+| ProductQueryTest | JPA SQL fixture slice | 4.018 s |
+| JwtFilterTest | web slice with security | 1.820 s |
 
 ## Task 5: coverage
 
