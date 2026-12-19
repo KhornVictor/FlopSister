@@ -79,6 +79,52 @@ The following table explains every include, extend, and actor generalization rel
 
 
 ---
+## Task 4 - Fully Dressed Use Case Specifications
+
+Task 4 provides fully dressed use case specifications for three important functions of the Campus Library System. The specifications follow the Cockburn-style use case template.
+
+### Use Case Specifications
+
+| ID | Use Case | Description |
+|---|---|---|
+| UC-01 | Borrow book | Describes how a Member borrows an available library book. |
+| UC-02 | Return book | Describes how a Member returns a borrowed book, including late returns and damaged copies. |
+| UC-04 | Pay fine | Describes how a Member pays an outstanding library fine through CampusPay or, subject to policy confirmation, at the library desk. |
+
+### Specification Files
+
+The detailed specifications are located in the `specs/` directory:
+
+- `specs/UC-01-borrow-book.md`
+- `specs/UC-02-return-book.md`
+- `specs/UC-04-pay-fine.md`
+
+Each specification includes:
+- Scope, level, primary actor, and goal.
+- Stakeholders and their interests.
+- Preconditions, minimal guarantee, and success guarantee.
+- Trigger and main success scenario.
+- Extensions and alternative flows.
+- Special requirements.
+- Related business rules and open issues.
+
+### Gherkin Feature Files
+
+Gherkin feature files describe the expected system behaviour for borrowing and returning books.
+
+- `specs/UC-01-borrow-book.feature`
+- `specs/UC-02-return-book.feature`
+
+These files include Background conditions and scenarios using Given, When, and Then steps to describe normal and alternative behaviour.
+
+### Related Business Rules
+
+The specifications reference the following business rules:
+
+- **R3:** Book reservations are held for three days.
+- **R4:** Overdue fines are calculated at 0.50 per day. Members with outstanding fines above 10.00 cannot borrow books.
+- **R5:** Online fine payments are processed through CampusPay.
+- **R10:** Member authentication is handled through the University IdP. The library does not store passwords.
 
 ## Task 5 — Traceability and Review
 
