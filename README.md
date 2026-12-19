@@ -76,3 +76,83 @@ The following table explains every include, extend, and actor generalization rel
 | Extend | 1 |
 | Actor generalization | 2 |
 | Rejected use-case generalization | 1 |
+
+
+---
+
+## Task 5 — Traceability and Review
+
+### Deliverables
+
+- [Requirement traceability matrix](traceability.md)
+- [Use case diagram review](review.md)
+- [Final PlantUML source](diagrams/library-final.puml)
+- [Final use case diagram](diagrams/library-final.png)
+
+### Final Use Case Diagram
+
+![Final Use Case Diagram](diagrams/library-final.png)
+
+### Six-Point Use Case Diagram Checklist
+
+- [x] **1. System boundary:** The boundary is drawn and named Campus Library System.
+- [x] **2. Use case goals:** Use cases represent meaningful goals or required shared behavior rather than implementation details.
+- [x] **3. Actors:** Actors represent external roles and systems. Primary actors are positioned on the left and supporting actors on the right.
+- [x] **4. Relationships:** Include, extend and generalization relationships use correct semantics and arrow directions.
+- [x] **5. Readability:** The diagram contains 12 clearly labelled use cases. Some long association lines remain due to automatic layout.
+- [x] **6. Traceability:** All use cases have stable, visible identifiers from UC-01 to UC-12.
+
+### Validation Results
+
+| Check | Result |
+|---|---|
+| PlantUML version | 1.2026.10 |
+| Java version | OpenJDK 25.0.4.1 |
+| Syntax validation (-checkonly) | PASS — Exit code 0 |
+| PNG generation | PASS |
+| Use case count (8–12) | PASS — 12 |
+| Requirement traceability | R1–R10 mapped |
+| Planned JUnit 6 test classes | 12 |
+| Planned scenario test methods | 15 |
+| Reviewed UML mistakes | 14 |
+
+### Rendering Instructions
+
+Run the following commands from the repository root with PlantUML installed at tools/plantuml.jar:
+
+```powershell
+java -jar tools/plantuml.jar -checkonly diagrams/library-final.puml
+java -jar tools/plantuml.jar -tpng diagrams/library-final.puml
+```
+
+### Corrections Completed
+
+- Added fine-issued email notifications to UC-02 and its Gherkin scenario.
+- Added the Mail relay association to UC-02.
+- Added mandatory authentication to UC-12.
+- Removed the unsupported Mail relay association from UC-04.
+- Added visible use case identifiers.
+- Added the time stereotype to the scheduled reminder actor.
+- Improved actor placement and diagram readability.
+
+### Open Questions
+
+- **OQ-01:** Formal requirement approval for UC-12 Request purchase.
+- **OQ-02:** Confirmation of the library's cash-payment policy.
+
+Both questions are documented in traceability.md.
+
+### Task 5 Acceptance Checklist
+
+- [x] Traceability matrix covers R1–R10 against all use case IDs.
+- [x] Every use case has a planned JUnit 6 test class.
+- [x] Scenario test methods are defined for UC-01, UC-02 and UC-04.
+- [x] Forward and backward traceability findings are documented.
+- [x] Findings are addressed through corrections or documented open questions.
+- [x] Review contains at least eight distinct UML mistakes with concrete fixes.
+- [x] Final PlantUML diagram passes syntax validation.
+- [x] Final diagram contains 8–12 use cases with stable IDs.
+- [x] Final PNG is generated.
+- [x] Six-point diagram checklist is documented.
+
+The JUnit 6 tests are planned and have not been implemented or executed.

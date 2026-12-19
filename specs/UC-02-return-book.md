@@ -65,13 +65,14 @@
 - 5a3. System marks the copy as `DAMAGED` or `QUARANTINED` instead of `AVAILABLE`.
 - 5a4. System continues at step 6, closing the loan, recording the return date and time, and keeping the copy marked as `DAMAGED` or `QUARANTINED`.
 
-**6a. Book is returned late (R4)**
+**6a. Book is returned late (R4, R8)**
 
 - 6a1. System detects that the return date is later than the loan due date.
 - 6a2. System calculates the overdue fine at 0.50 per day.
 - 6a3. System records the fine against the Member's account.
-- 6a4. System offers the Member the option to pay the fine through UC-04 Pay fine.
-- 6a5. The return process rejoins step 7. The loan remains closed even if the fine is unpaid.
+- 6a4. System queues a fine-issued email notification through the university Mail relay (R8).
+- 6a5. System offers the Member the option to pay the fine through UC-04 Pay fine.
+- 6a6. The return process rejoins step 7. The loan remains closed even if the fine is unpaid.
 
 ## Special requirements
 
@@ -84,6 +85,7 @@
 
 - **R2:** Returning a book closes the loan immediately.
 - **R4:** Late returns incur a fine of 0.50 per day. Members with outstanding fines above 10.00 cannot borrow.
+- **R8:** The system sends fine-issued email notifications through the university Mail relay.
 - **R10:** Every action requiring member identity must authenticate through the University IdP. The library never stores passwords.
 
 ## Open issues

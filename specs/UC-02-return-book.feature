@@ -43,7 +43,7 @@ Feature: UC-02 Return book
     And copy "C-778" is not available for borrowing
     And no university password is stored by the Campus Library System
 
-  Scenario: 6a Book is returned late
+    Scenario: 6a Book is returned late
     Given the University IdP authenticates card "s1234"
     And member "s1234" has an active loan for copy "C-778"
     And the copy is returned after its due date
@@ -52,6 +52,7 @@ Feature: UC-02 Return book
     And the return date and time are recorded
     And an overdue fine of 0.50 per day is calculated
     And the fine is recorded against member "s1234"
+    And a fine-issued email is queued for member "s1234" through the Mail relay
     And member "s1234" is offered UC-04 Pay fine
     And the return is confirmed even if the fine remains unpaid
     And no university password is stored by the Campus Library System
