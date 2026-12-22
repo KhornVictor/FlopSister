@@ -2,8 +2,6 @@
 
 Task 1 identifies who and what sits outside the **Campus Library System**, classifies each actor as primary or supporting, defines the system boundary and out-of-scope items, and documents the context diagram.
 
-The context diagram shows the **Campus Library System** boundary (with no use cases yet), primary actors on the left, and supporting actors on the right.
-
 ![Context Diagram](diagrams/context.png)
 
 ## Candidate Classification
