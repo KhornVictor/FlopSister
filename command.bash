@@ -1,0 +1,1 @@
+npx -y @mermaid-js/mermaid-cli -i diagrams/task1-domain.mmd -o diagrams/task1-domain.png -b transparent -s 2

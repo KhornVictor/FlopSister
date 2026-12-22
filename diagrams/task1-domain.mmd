@@ -1,0 +1,86 @@
+classDiagram
+    direction LR
+
+    class Book {
+        -isbn: Isbn
+        -title: String
+        -authors: List~String~
+        -publishedYear: int
+    }
+
+    class Copy {
+        -barcode: String
+        -shelf: String
+        -status: CopyStatus
+        +markLost() void
+    }
+
+    class Member {
+        -memberId: Long
+        -name: String
+        -email: Email
+        -phoneNumber: String
+        -memberType: String
+    }
+
+    class Loan {
+        -loanId: Long
+        -borrowedOn: LocalDate
+        -dueOn: LocalDate
+        -returnedOn: LocalDate
+        +isOverdue(today: LocalDate) boolean
+    }
+
+    class Reservation {
+        -reservationId: Long
+        -reservedOn: LocalDate
+        -queuePosition: int
+        -status: ReservationStatus
+    }
+
+    class Fine {
+        -fineId: Long
+        -amount: Money
+        -issuedOn: LocalDate
+        -paid: boolean
+        +markPaid() void
+    }
+
+    class Librarian {
+        -employeeId: Long
+        -name: String
+        -email: Email
+    }
+
+    class Money {
+        <<record>>
+        -amount: BigDecimal
+        -currency: String
+    }
+
+    class Isbn {
+        <<record>>
+        -value: String
+    }
+
+    class Email {
+        <<record>>
+        -value: String
+    }
+
+    class CopyStatus {
+        <<enumeration>>
+        AVAILABLE
+        ON_LOAN
+        RESERVED
+        LOST
+        WITHDRAWN
+    }
+
+    class ReservationStatus {
+        <<enumeration>>
+        WAITING
+        NOTIFIED
+        FULFILLED
+        CANCELLED
+    }
