@@ -1,4 +1,4 @@
-﻿# Task 1 - Actors and System Boundary
+﻿# Task 1 - Actors and System Boundary - Victor
 
 Task 1 identifies who and what sits outside the **Campus Library System**, classifies each actor as primary or supporting, defines the system boundary and out-of-scope items, and documents the context diagram.
 
@@ -41,7 +41,7 @@ Task 1 identifies who and what sits outside the **Campus Library System**, class
 
 ---
 
-# Task 2 - Use Case Identification
+# Task 2 - Use Case Identification - Meylorng
 
 ## Use Case Diagram
 
@@ -66,7 +66,7 @@ The use case diagram shows the main functions of the Campus Library System and t
 
 ---
 
-## Task 3 - Include, Extend and Generalization
+## Task 3 - Include, Extend and Generalization - Boramey
 
 ### Use Case Diagram
 
@@ -122,7 +122,7 @@ The following table explains every include, extend, and actor generalization rel
 
 
 ---
-## Task 4 - Fully Dressed Use Case Specifications
+## Task 4 - Fully Dressed Use Case Specifications - Mengseang
 
 Task 4 provides fully dressed use case specifications for three important functions of the Campus Library System. The specifications follow the Cockburn-style use case template.
 
@@ -169,7 +169,7 @@ The specifications reference the following business rules:
 - **R5:** Online fine payments are processed through CampusPay.
 - **R10:** Member authentication is handled through the University IdP. The library does not store passwords.
 
-## Task 5 — Traceability and Review
+## Task 5 — Traceability and Review - Samnang
 
 ### Deliverables
 
@@ -249,7 +249,7 @@ The JUnit 6 tests are planned and have not been implemented or executed.
 
 ---
 
-## Challenge — Inter-Library Loans, Packages, Scope Document and Test Plan
+## Challenge — Inter-Library Loans, Packages, Scope Document and Test Plan - Victor
 
 ### Deliverables
 
