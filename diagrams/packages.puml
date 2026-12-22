@@ -1,0 +1,85 @@
+@startuml packages
+
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 35
+skinparam ranksep 50
+
+' ==============================
+' DOMAIN PACKAGES + SHARED IDENTITY (UC-01..UC-16)
+' ==============================
+package "Catalogue" as Catalogue {
+    usecase "UC-05\nSearch catalogue" as UC05
+    usecase "UC-07\nManage catalogue" as UC07
+    usecase "UC-12\nRequest purchase" as UC12
+    UC05 -[hidden]down-> UC07
+    UC07 -[hidden]down-> UC12
+}
+
+package "Payments" as Payments {
+    usecase "UC-04\nPay fine" as UC04
+    usecase "UC-09\nWaive fine" as UC09
+    UC04 -[hidden]down-> UC09
+}
+
+package "Notifications" as Notifications {
+    usecase "UC-10\nSend due-date reminders" as UC10
+}
+
+package "Inter-library loans" as ILL {
+    usecase "UC-13\nRequest inter-library loan" as UC13
+    usecase "UC-14\nReceive partner item" as UC14
+    usecase "UC-15\nReturn partner item" as UC15
+    usecase "UC-16\nLend copy to partner" as UC16
+    UC13 -[hidden]down-> UC14
+    UC14 -[hidden]down-> UC15
+    UC15 -[hidden]down-> UC16
+}
+
+package "Circulation" as Circulation {
+    usecase "UC-01\nBorrow book" as UC01
+    usecase "UC-02\nReturn book" as UC02
+    usecase "UC-03\nReserve book" as UC03
+    usecase "UC-06\nView my account" as UC06
+    usecase "UC-08\nExtend loan" as UC08
+    UC01 -[hidden]down-> UC02
+    UC02 -[hidden]down-> UC03
+    UC03 -[hidden]down-> UC06
+    UC06 -[hidden]down-> UC08
+}
+
+package "Identity" as Identity {
+    usecase "UC-11\nAuthenticate" as UC11
+}
+
+' ==============================
+' ACYCLIC <<use>> DEPENDENCIES
+' ==============================
+Catalogue ..> ILL : <<use>>
+Catalogue ..> Identity : <<use>>
+Payments ..> ILL : <<use>>
+Payments ..> Circulation : <<use>>
+Payments ..> Identity : <<use>>
+Notifications ..> Circulation : <<use>>
+ILL ..> Circulation : <<use>>
+ILL ..> Identity : <<use>>
+Circulation ..> Identity : <<use>>
+
+legend bottom
+  **<<use>> Dependency Rationale (strict DAG, no cycles)**
+  |= From |= To |= Reason |
+  | Notifications | Circulation | UC-10 reads active loans due in 2 days |
+  | Payments | Circulation | UC-04 extends UC-02 (fine outstanding) |
+  | Payments | Inter-library loans | UC-04 extends UC-15 (partner item overdue) |
+  | Payments | Identity | UC-04 includes UC-11 |
+  | Catalogue | Inter-library loans | UC-12 extends UC-13 (title unavailable) |
+  | Catalogue | Identity | UC-12 includes UC-11 |
+  | Inter-library loans | Circulation | UC-14 / UC-16 reuse loan tracking |
+  | Inter-library loans | Identity | UC-13 includes UC-11 |
+  | Circulation | Identity | UC-01..03, UC-06 include UC-11 |
+
+  Note: Identity is a shared infrastructure package factored out from the five domain packages (per the lab skeleton).
+endlegend
+
+@enduml
