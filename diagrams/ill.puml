@@ -1,0 +1,118 @@
+@startuml ill
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 28
+skinparam ranksep 50
+
+' ==============================
+' PRIMARY ACTORS (LEFT)
+' ==============================
+actor Member
+actor Staff
+actor Librarian
+
+' ==============================
+' SYSTEM BOUNDARY
+' ==============================
+rectangle "Campus Library System" {
+
+    package "Inter-library loans" {
+        usecase "UC-16\nLend copy to partner" as UC16
+        usecase "UC-14\nReceive partner item" as UC14
+        usecase "UC-15\nReturn partner item" as UC15
+        usecase "UC-13\nRequest inter-library loan" as UC13
+    }
+
+    package "Catalogue (reused)" {
+        usecase "UC-12\nRequest purchase" as UC12
+    }
+
+    package "Payments (reused)" {
+        usecase "UC-04\nPay fine" as UC04
+    }
+
+    package "Identity (reused)" {
+        usecase "UC-11\nAuthenticate" as UC11
+    }
+}
+
+' ==============================
+' SUPPORTING / DUAL-ROLE ACTORS (RIGHT)
+' ==============================
+actor "Partner library\n(via ILL Hub)" as PartnerLib <<system>>
+actor "Mail relay" as MailRelay <<system>>
+actor "University IdP" as IdP <<system>>
+actor CampusPay <<system>>
+
+' ==============================
+' ACTOR GENERALIZATION
+' ==============================
+Staff --|> Member
+
+' ==============================
+' PRIMARY ACTOR ASSOCIATIONS
+' ==============================
+Librarian -- UC16
+Librarian -- UC14
+Librarian -- UC15
+Member -- UC13
+Staff -- UC12
+Member -- UC04
+
+' Partner library (via ILL Hub):
+' - PRIMARY for UC-16 (requests a campus copy)
+' - SUPPORTING for UC-13, UC-14, UC-15 (consortium fulfillment)
+PartnerLib -- UC16
+UC14 -- PartnerLib
+UC15 -- PartnerLib
+UC13 -- PartnerLib
+
+' ==============================
+' AUTHENTICATION (R10)
+' ==============================
+UC13 ..> UC11 : <<include>>
+UC12 ..> UC11 : <<include>>
+UC04 ..> UC11 : <<include>>
+UC11 -- IdP
+
+' ==============================
+' EXTENSIONS
+' ==============================
+note right of UC15
+  Extension point:
+  partner item overdue
+end note
+
+note right of UC13
+  Extension point:
+  title unavailable
+  (Staff may escalate;
+  Student rule pending OQ-04)
+end note
+
+UC04 ..> UC15 : <<extend>>\n[partner item overdue]
+UC12 ..> UC13 : <<extend>>\n[title not available\nin consortium]
+
+' ==============================
+' SUPPORTING SYSTEM ASSOCIATIONS
+' ==============================
+UC14 -- MailRelay
+UC13 -- MailRelay
+UC04 -- CampusPay
+
+' Keep supporting actors on the right column
+UC14 -[hidden]-> PartnerLib
+UC13 -[hidden]-> MailRelay
+UC11 -[hidden]-> IdP
+UC11 -[hidden]-> CampusPay
+
+legend bottom
+  **Partner library (via ILL Hub)** dual role:
+  - Primary actor: UC-16 (sends lending request to campus library)
+  - Supporting actor: UC-13, UC-14, UC-15 (fulfills consortium requests)
+  Outgoing UC-16 requests use consortium API auth (not University IdP).
+endlegend
+
+@enduml

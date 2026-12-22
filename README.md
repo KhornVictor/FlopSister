@@ -245,3 +245,41 @@ Both questions are documented in traceability.md.
 - [x] Six-point diagram checklist is documented.
 
 The JUnit 6 tests are planned and have not been implemented or executed.
+
+
+---
+
+## Challenge — Inter-Library Loans, Packages, Scope Document and Test Plan
+
+### Deliverables
+
+- [Inter-library loans diagram source](diagrams/ill.puml) / [PNG](diagrams/ill.png)
+- [Package overview diagram source](diagrams/packages.puml) / [PNG](diagrams/packages.png)
+- [Scope document (consortium meeting draft)](docs/scope.md)
+- [UC-13 Request inter-library loan specification](specs/UC-13-request-ill.md)
+- [Updated traceability matrix (`R1`–`R14` × `UC-01`–`UC-16`)](traceability.md)
+- [Maven project (`pom.xml`)](pom.xml) and tagged JUnit 6 skeleton tests in `src/test/java/edu/itc/library/usecases/`
+
+### Inter-Library Loans Subsystem
+
+![Inter-Library Loans Diagram](diagrams/ill.png)
+
+### Package Overview (Acyclic `<<use>>` Dependencies)
+
+![Package Overview Diagram](diagrams/packages.png)
+
+### Verification Commands
+
+```powershell
+java -jar tools/plantuml.jar -checkonly diagrams/*.puml
+java -jar tools/plantuml.jar -Playout=smetana -tpng diagrams/*.puml
+.\mvnw.cmd -q test -Dgroups=UC-01
+.\mvnw.cmd -q test -Dgroups=UC-13
+```
+
+### Challenge Acceptance Checklist
+
+- [x] `ill.puml` models four ILL use cases (`UC-13`–`UC-16`) with `Partner library (via ILL Hub)` in both primary (`UC-16`) and supporting (`UC-13`–`UC-15`) roles, reuses `UC-11 Authenticate`, and models two justified extensions (`title unavailable` → `UC-12`, `partner item overdue` → `UC-04`).
+- [x] `packages.puml` groups all 16 use cases into the five domain packages (`Circulation`, `Catalogue`, `Payments`, `Notifications`, `Inter-library loans`) plus shared `Identity` (per the lab skeleton) with strictly acyclic `<<use>>` dependencies.
+- [x] `docs/scope.md` is use-case driven (`UC-01`–`UC-16`), ~2 pages, with MoSCoW priorities, 7 out-of-scope items with reasons, dependencies, and 4 owned open questions (`OQ-01`–`OQ-04`).
+- [x] One tagged JUnit 6 test class per use case (`UC-01`–`UC-16`) with `fail("not implemented")` bodies; `mvnw test -Dgroups=UC-01` / `UC-13` selects only the matching class; `traceability.md` updated with `R11`–`R14`.
