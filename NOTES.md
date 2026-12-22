@@ -57,13 +57,24 @@ After recording the demonstration, I removed the temporary StrictStubsDemoTest.j
 
 ## Task 5: coverage
 
-Line coverage of the whole project: ... %
+Line coverage of the whole project: 88.52% (239 out of 270 lines).
 
-The three classes with the lowest coverage:
+- Required line coverage: 80%
+- Instruction coverage: 86%
+- Branch coverage: 75%
 
-1.
-2.
-3.
+The three classes with the lowest line coverage:
+
+| Class | Missed lines | Covered lines | Coverage |
+|---|---:|---:|---:|
+| ProductPageController | 8 | 4 | 33.33% |
+| ApiExceptionHandler | 3 | 9 | 75.00% |
+| Percent | 1 | 4 | 80.00% |
+
+The overall line coverage exceeds the required threshold by 8.52 percentage points. No additional exclusions or coverage tests were necessary.
+
+The full test suite contains 258 tests: 254 regular tests executed by Surefire and 4 integration tests executed by Failsafe.
+
 
 ## Other observations
 

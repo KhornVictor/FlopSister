@@ -148,20 +148,81 @@
   </dependencies>
 
   <build>
-    <plugins>
-      <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-        <configuration>
-          <!-- "./mvnw spring-boot:run" starts the dev profile: demo products, demo tokens in the log. -->
-          <profiles>
-            <profile>dev</profile>
-          </profiles>
-          <!-- The dev profile uses the in-memory H2 database, which is a test dependency.
-               With the test classpath no database has to be installed to try the application. -->
-          <useTestClasspath>true</useTestClasspath>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
+  <plugins>
+    <plugin>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-maven-plugin</artifactId>
+      <configuration>
+        <profiles>
+          <profile>dev</profile>
+        </profiles>
+        <useTestClasspath>true</useTestClasspath>
+      </configuration>
+    </plugin>
+
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-failsafe-plugin</artifactId>
+      <executions>
+        <execution>
+          <goals>
+            <goal>integration-test</goal>
+            <goal>verify</goal>
+          </goals>
+        </execution>
+      </executions>
+    </plugin>
+
+<plugin>
+  <groupId>org.jacoco</groupId>
+  <artifactId>jacoco-maven-plugin</artifactId>
+  <version>0.8.14</version>
+
+  <configuration>
+    <excludes>
+      <exclude>**/ShopApplication.class</exclude>
+      <exclude>**/dto/**</exclude>
+    </excludes>
+  </configuration>
+
+  <executions>
+    <execution>
+      <goals>
+        <goal>prepare-agent</goal>
+      </goals>
+    </execution>
+
+    <execution>
+      <id>report</id>
+      <phase>verify</phase>
+      <goals>
+        <goal>report</goal>
+      </goals>
+    </execution>
+
+    <execution>
+      <id>coverage-gate</id>
+      <phase>verify</phase>
+      <goals>
+        <goal>check</goal>
+      </goals>
+      <configuration>
+        <rules>
+          <rule>
+            <element>BUNDLE</element>
+            <limits>
+              <limit>
+                <counter>LINE</counter>
+                <value>COVEREDRATIO</value>
+                <minimum>0.80</minimum>
+              </limit>
+            </limits>
+          </rule>
+        </rules>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+  </plugins>
+</build>
 </project>
