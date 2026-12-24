@@ -1,0 +1,199 @@
+classDiagram
+    direction TB
+
+    class Book {
+        -isbn: Isbn
+        -title: String
+        -authors: List~String~
+        -publishedYear: int
+    }
+
+    class Copy {
+        -barcode: String
+        -shelf: String
+        -status: CopyStatus
+        +markLost() void
+    }
+
+    class Member {
+        <<abstract>>
+        -memberId: Long
+        -name: String
+        -email: Email
+        -phoneNumber: String
+        +maxLoans()* int
+        +loanPeriodDays()* int
+        +canBorrow() boolean
+    }
+
+    class Student {
+        -studentNo: String
+        -programme: String
+        +maxLoans() int
+        +loanPeriodDays() int
+    }
+
+    class Staff {
+        -department: String
+        +maxLoans() int
+        +loanPeriodDays() int
+    }
+
+    class Loan {
+        -loanId: Long
+        -borrowedOn: LocalDate
+        -dueOn: LocalDate
+        -returnedOn: LocalDate
+        +isOverdue(today: LocalDate) boolean
+    }
+
+    class Reservation {
+        -reservationId: Long
+        -reservedOn: LocalDate
+        -queuePosition: int
+        -status: ReservationStatus
+    }
+
+    class Fine {
+        -fineId: Long
+        -amount: Money
+        -issuedOn: LocalDate
+        -paid: boolean
+        +markPaid() void
+    }
+
+    class Librarian {
+        -employeeId: Long
+        -name: String
+        -email: Email
+    }
+
+    class Money {
+        <<record>>
+        -amount: BigDecimal
+        -currency: String
+    }
+
+    class Isbn {
+        <<record>>
+        -value: String
+    }
+
+    class Email {
+        <<record>>
+        -value: String
+    }
+
+    class CopyStatus {
+        <<enumeration>>
+        AVAILABLE
+        ON_LOAN
+        RESERVED
+        LOST
+        WITHDRAWN
+    }
+
+    class ReservationStatus {
+        <<enumeration>>
+        WAITING
+        NOTIFIED
+        FULFILLED
+        CANCELLED
+    }
+
+    class ContactPreference {
+        <<enumeration>>
+        EMAIL
+        SMS
+    }
+
+    class Notification {
+        -message: String
+    }
+
+    class NotificationChannel {
+        <<interface>>
+        +send(to: Member, n: Notification) void
+        +supports(pref: ContactPreference) boolean
+    }
+
+    class EmailChannel {
+        +send(to: Member, n: Notification) void
+        +supports(pref: ContactPreference) boolean
+    }
+
+    class SmsChannel {
+        +send(to: Member, n: Notification) void
+        +supports(pref: ContactPreference) boolean
+    }
+
+    class NotificationService {
+        +notifyMember(to: Member, n: Notification) void
+    }
+
+    class FeePolicy {
+        <<abstract>>
+        +compute(loan: Loan, today: LocalDate) Money
+        #fee(daysLate: int)* Money
+        #cap()* Money
+    }
+
+    class DailyFeePolicy {
+        +fee(daysLate: int) Money
+        +cap() Money
+    }
+
+    class FlatFeePolicy {
+        +fee(daysLate: int) Money
+        +cap() Money
+    }
+
+    class PaymentGateway {
+        <<interface>>
+        +charge(amount: Money, token: String) Receipt
+    }
+
+    class StripePaymentGateway {
+        +charge(amount: Money, token: String) Receipt
+    }
+
+    class Receipt {
+        -transactionId: String
+        -amount: Money
+    }
+
+    class FineService {
+        +calculateFine(loan: Loan, today: LocalDate) Money
+        +payFine(amount: Money, token: String) Receipt
+    }
+
+    Book "1" *-- "1..*" Copy : copies
+
+    Member "1" --> "0..*" Loan : activeLoans
+    Loan "0..*" --> "1" Copy : copy
+    Loan "0..*" --> "1" Librarian : issuedBy
+
+    Reservation "0..*" --> "1" Book : book
+    Reservation "0..3" --> "1" Member : holder
+
+    Fine "0..1" --> "1" Loan : loan
+    Member "1" --> "0..*" Fine : openFines
+
+    Member <|-- Student
+    Member <|-- Staff
+
+    NotificationChannel <|.. EmailChannel
+    NotificationChannel <|.. SmsChannel
+    NotificationService "1" --> "1..*" NotificationChannel : channels
+
+    FeePolicy <|-- DailyFeePolicy
+    FeePolicy <|-- FlatFeePolicy
+
+    PaymentGateway <|.. StripePaymentGateway
+
+    FineService ..> FeePolicy : uses
+    FineService ..> PaymentGateway : uses
+
+    note for Book "Reservations are ordered: first come, first served"
+    note for Student "Maximum loans: 5 | Loan period: 14 days"
+    note for Staff "Maximum loans: 10 | Loan period: 30 days"
