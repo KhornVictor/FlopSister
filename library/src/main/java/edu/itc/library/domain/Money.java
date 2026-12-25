@@ -1,7 +1,9 @@
 package edu.itc.library.domain;
 
+import jakarta.persistence.Embeddable;
 import java.math.BigDecimal;
 
+@Embeddable
 public record Money(BigDecimal amount, String currency) {
 
     public Money {

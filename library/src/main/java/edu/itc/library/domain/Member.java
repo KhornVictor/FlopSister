@@ -1,14 +1,44 @@
 package edu.itc.library.domain;
 
+import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.*;
+
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Member {
 
-    private Long memberId;
+    @Id
+    private UUID id;
+
     private String name;
-    private String email;
+
+    @Embedded
+    @AttributeOverride(
+        name = "value",
+        column = @Column(name = "email")
+    )
+    private Email email;
+
     private String phoneNumber;
 
-    public Member(Long memberId, String name, String email, String phoneNumber) {
-        this.memberId = memberId;
+    @OneToMany(mappedBy = "member")
+    private List<Loan> loans = new ArrayList<>();
+
+    @OneToMany(mappedBy = "member")
+    private List<Fine> fines = new ArrayList<>();
+
+    protected Member() {
+        // Required by JPA
+    }
+
+    protected Member(UUID id, String name, Email email) {
+        this(id, name, email, null);
+    }
+
+    protected Member(UUID id, String name,
+                     Email email, String phoneNumber) {
+        this.id = id;
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
@@ -18,12 +48,54 @@ public abstract class Member {
 
     public abstract int loanPeriodDays();
 
+    public List<Loan> activeLoans() {
+        return loans.stream()
+            .filter(loan -> loan.returnedOn() == null)
+            .toList();
+    }
+
+    public List<Fine> openFines() {
+        return fines.stream()
+            .filter(fine -> !fine.isPaid())
+            .toList();
+    }
+
+    public boolean canBorrow() {
+        return activeLoans().size() < maxLoans();
+    }
+
     public boolean canBorrow(int currentLoans) {
         return currentLoans < maxLoans();
     }
 
-    public Long getMemberId() {
-        return memberId;
+    public BorrowResult borrow(Copy copy, LocalDate today) {
+
+        if (!canBorrow()) {
+            return new Rejected(
+                "loan limit " + maxLoans() + " reached"
+            );
+        }
+
+        if (copy.status() != CopyStatus.AVAILABLE) {
+            return new Rejected("copy not available");
+        }
+
+        Loan loan = new Loan(
+            UUID.randomUUID(),
+            this,
+            copy,
+            today,
+            today.plusDays(loanPeriodDays())
+        );
+
+        copy.markOnLoan();
+        loans.add(loan);
+
+        return new Borrowed(loan);
+    }
+
+    public UUID getMemberId() {
+        return id;
     }
 
     public String getName() {
@@ -31,7 +103,7 @@ public abstract class Member {
     }
 
     public String getEmail() {
-        return email;
+        return email.value();
     }
 
     public String getPhoneNumber() {

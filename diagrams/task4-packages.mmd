@@ -1,0 +1,180 @@
+classDiagram
+    direction TB
+
+    namespace web {
+        class LoanController
+        class MemberController
+        class BorrowRequest {
+            <<record>>
+        }
+        class BorrowResponse {
+            <<record>>
+        }
+    }
+
+    namespace service {
+        class LoanService
+        class FineService
+        class NotificationService
+    }
+
+    namespace domain {
+        class Book
+        class Copy
+        class Member {
+            <<abstract>>
+        }
+        class Student
+        class Staff
+        class Loan
+        class Reservation
+        class Fine
+        class Librarian
+
+        class Money {
+            <<record>>
+        }
+        class Email {
+            <<record>>
+        }
+        class Isbn {
+            <<record>>
+        }
+        class CopyStatus {
+            <<enumeration>>
+        }
+        class ReservationStatus {
+            <<enumeration>>
+        }
+        class ContactPreference {
+            <<enumeration>>
+        }
+
+        class BorrowResult {
+            <<interface>>
+        }
+        class Borrowed {
+            <<record>>
+        }
+        class Rejected {
+            <<record>>
+        }
+
+        class Notification
+        class Receipt
+
+        class FeePolicy {
+            <<abstract>>
+        }
+        class DailyFeePolicy
+        class FlatFeePolicy
+
+        class NotificationChannel {
+            <<interface>>
+        }
+        class PaymentGateway {
+            <<interface>>
+        }
+        class LoanRepository {
+            <<interface>>
+        }
+        class MemberRepository {
+            <<interface>>
+        }
+        class CopyRepository {
+            <<interface>>
+        }
+    }
+
+    namespace repository {
+        class JpaLoanRepository {
+            <<interface>>
+        }
+        class JpaMemberRepository {
+            <<interface>>
+        }
+        class JpaCopyRepository {
+            <<interface>>
+        }
+    }
+
+    namespace infrastructure {
+        class EmailChannel
+        class SmsChannel
+        class StripePaymentGateway
+    }
+
+    %% Web dependencies
+    LoanController ..> LoanService
+    LoanController ..> BorrowRequest
+    LoanController ..> BorrowResponse
+    LoanController ..> BorrowResult
+
+    %% Service dependencies
+    LoanService ..> LoanRepository
+    LoanService ..> MemberRepository
+    LoanService ..> CopyRepository
+    LoanService ..> BorrowResult
+    LoanService ..> Member
+    LoanService ..> Copy
+    LoanService ..> Loan
+
+    FineService ..> FeePolicy
+    FineService ..> PaymentGateway
+    FineService ..> Loan
+    FineService ..> Money
+
+    NotificationService "1" --> "1..*" NotificationChannel : channels
+    NotificationService ..> Member
+    NotificationService ..> Notification
+    NotificationService ..> ContactPreference
+
+    %% Domain associations
+    Book "1" *-- "1..*" Copy : copies
+    Member "1" -- "0..*" Loan : loans
+    Loan "0..*" --> "1" Copy : copy
+
+    Reservation "0..*" --> "1" Book : book
+    Reservation "0..3" --> "1" Member : holder
+
+    Fine "0..1" --> "1" Loan : loan
+    Member "1" -- "0..*" Fine : fines
+
+    %% Value objects and enumerations
+    Member --> Email
+    Librarian --> Email
+    Fine --> Money
+    Copy --> CopyStatus
+    Reservation --> ReservationStatus
+
+    %% Domain inheritance
+    Member <|-- Student
+    Member <|-- Staff
+
+    FeePolicy <|-- DailyFeePolicy
+    FeePolicy <|-- FlatFeePolicy
+
+    BorrowResult <|.. Borrowed
+    BorrowResult <|.. Rejected
+    Borrowed ..> Loan
+    Member ..> BorrowResult
+
+    %% Repository adapters
+    LoanRepository <|-- JpaLoanRepository
+    MemberRepository <|-- JpaMemberRepository
+    CopyRepository <|-- JpaCopyRepository
+
+    %% Infrastructure adapters
+    NotificationChannel <|.. EmailChannel
+    NotificationChannel <|.. SmsChannel
+    PaymentGateway <|.. StripePaymentGateway
+
+    note for BorrowResult "Sealed interface: permits Borrowed, Rejected"
+    note for Book "Composition: cascade ALL, orphan removal"
+    note for Member "JPA inheritance: JOINED"
+    note for Student "Maximum loans: 5 | Loan period: 14 days"
+    note for Staff "Maximum loans: 10 | Loan period: 30 days"
+    note for Reservation "Queue position stored; maximum 3 is a design constraint"
+    note for Librarian "Loan issuer association deferred"
+    note for Isbn "Value object retained; Book uses String identifier"
+    note for MemberController "Placeholder for member endpoints"
