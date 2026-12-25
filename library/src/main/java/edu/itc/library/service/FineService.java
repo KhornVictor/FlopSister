@@ -1,13 +1,17 @@
+﻿
 package edu.itc.library.service;
 
 import java.time.LocalDate;
 
+import org.springframework.stereotype.Service;
+
+import edu.itc.library.domain.FeePolicy;
 import edu.itc.library.domain.Loan;
 import edu.itc.library.domain.Money;
 import edu.itc.library.domain.PaymentGateway;
 import edu.itc.library.domain.Receipt;
-import edu.itc.library.domain.FeePolicy;
 
+@Service
 public class FineService {
 
     private final FeePolicy feePolicy;
@@ -27,9 +31,14 @@ public class FineService {
         this.paymentGateway = paymentGateway;
     }
 
-    public Money calculateFine(Loan loan, LocalDate today) {
+    public Money assess(Loan loan, LocalDate today) {
         return feePolicy.compute(loan, today);
     }
+
+    // Compatibility method for existing callers
+public Money calculateFine(Loan loan, LocalDate today) {
+    return assess(loan, today);
+}
 
     public Receipt payFine(Money amount, String token) {
         return paymentGateway.charge(amount, token);
