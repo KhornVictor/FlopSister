@@ -1,12 +1,29 @@
 package edu.itc.library.domain;
 
+import jakarta.persistence.Entity;
+import java.util.UUID;
+
+@Entity
 public class Staff extends Member {
 
     private String department;
 
-    public Staff(Long memberId, String name, String email,
-                 String phoneNumber, String department) {
-        super(memberId, name, email, phoneNumber);
+    protected Staff() {
+        // Required by JPA
+    }
+
+    public Staff(UUID id, String name,
+                 Email email, String department) {
+
+        super(id, name, email);
+        this.department = department;
+    }
+
+    public Staff(UUID id, String name,
+                 Email email, String phoneNumber,
+                 String department) {
+
+        super(id, name, email, phoneNumber);
         this.department = department;
     }
 
