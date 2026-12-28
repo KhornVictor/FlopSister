@@ -27,6 +27,15 @@ public class Staff extends Member {
         this.department = department;
     }
 
+    public Staff(UUID id, String name,
+                 Email email, String phoneNumber,
+                 String department,
+                 ContactPreference contactPreference) {
+
+        super(id, name, email, phoneNumber, contactPreference);
+        this.department = department;
+    }
+
     @Override
     public int maxLoans() {
         return 10;

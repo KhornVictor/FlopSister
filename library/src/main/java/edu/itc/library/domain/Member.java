@@ -22,6 +22,9 @@ public abstract class Member {
 
     private String phoneNumber;
 
+    @Enumerated(EnumType.STRING)
+    private ContactPreference contactPreference = ContactPreference.EMAIL;
+
     @OneToMany(mappedBy = "member")
     private List<Loan> loans = new ArrayList<>();
 
@@ -38,10 +41,19 @@ public abstract class Member {
 
     protected Member(UUID id, String name,
                      Email email, String phoneNumber) {
+        this(id, name, email, phoneNumber, ContactPreference.EMAIL);
+    }
+
+    protected Member(UUID id, String name,
+                     Email email, String phoneNumber,
+                     ContactPreference contactPreference) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.contactPreference = contactPreference == null
+            ? ContactPreference.EMAIL
+            : contactPreference;
     }
 
     public abstract int maxLoans();
@@ -108,5 +120,11 @@ public abstract class Member {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public ContactPreference contactPreference() {
+        return contactPreference == null
+            ? ContactPreference.EMAIL
+            : contactPreference;
     }
 }

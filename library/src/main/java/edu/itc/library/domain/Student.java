@@ -29,6 +29,16 @@ public class Student extends Member {
         this.programme = programme;
     }
 
+    public Student(UUID id, String name,
+                   Email email, String phoneNumber,
+                   String studentNo, String programme,
+                   ContactPreference contactPreference) {
+
+        super(id, name, email, phoneNumber, contactPreference);
+        this.studentNo = studentNo;
+        this.programme = programme;
+    }
+
     @Override
     public int maxLoans() {
         return 5;

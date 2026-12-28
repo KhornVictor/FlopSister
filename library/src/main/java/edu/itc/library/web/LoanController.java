@@ -3,10 +3,13 @@ package edu.itc.library.web;
 import edu.itc.library.domain.*;
 import edu.itc.library.service.LoanService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.NoSuchElementException;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/loans")
@@ -46,5 +49,24 @@ public class LoanController {
                     r.reason()
                 ));
         };
+    }
+
+    @PostMapping("/{loanId}/return")
+    public ResponseEntity<LoanDto> giveBack(@PathVariable UUID loanId) {
+        try {
+            Loan loan = loanService.giveBack(loanId, LocalDate.now());
+            return ResponseEntity.ok(new LoanDto(
+                loan.getLoanId(),
+                loan.member().getMemberId(),
+                loan.copy().barcode(),
+                loan.borrowedOn(),
+                loan.dueOn(),
+                loan.returnedOn()
+            ));
+        } catch (NoSuchElementException ex) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
     }
 }

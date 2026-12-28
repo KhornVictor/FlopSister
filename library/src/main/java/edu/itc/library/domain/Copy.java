@@ -41,6 +41,10 @@ public class Copy {
         this.status = CopyStatus.ON_LOAN;
     }
 
+    public void markAvailable() {
+        this.status = CopyStatus.AVAILABLE;
+    }
+
     public void markLost() {
         this.status = CopyStatus.LOST;
     }
