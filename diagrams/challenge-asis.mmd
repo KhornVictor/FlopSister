@@ -1,0 +1,196 @@
+classDiagram
+    direction TB
+
+    namespace web {
+        class MemberController {
+            <<controller>>
+            +register(req: RegisterMemberRequest) ResponseEntity~MemberDto~
+            +get(id: UUID) MemberDto
+        }
+        class LoanController {
+            <<controller>>
+            +borrow(req: BorrowRequest) LoanDto
+            +giveBack(loanId: UUID) LoanDto
+        }
+        class RegisterMemberRequest {
+            <<dto>>
+            -name: String
+            -email: String
+            -kind: String
+            -studentNo: String
+            -department: String
+        }
+        class MemberDto {
+            <<dto>>
+            -id: UUID
+            -name: String
+            -kind: String
+            -activeLoans: int
+        }
+        class BorrowRequest {
+            <<dto>>
+        }
+        class LoanDto {
+            <<dto>>
+        }
+    }
+
+    namespace service {
+        class MemberService {
+            <<service>>
+            +register(req: RegisterMemberRequest) Member
+            +find(id: UUID) Member
+        }
+        class LoanService {
+            <<service>>
+            +borrow(memberId: UUID, barcode: String) Loan
+            +giveBack(loanId: UUID) Loan
+        }
+        class FineService {
+            <<service>>
+            +pay(fineId: UUID, cardToken: String) Fine
+        }
+    }
+
+    namespace domain {
+        class Member {
+            <<entity>>
+            -id: UUID
+            -name: String
+            -email: String
+            +maxLoans()* int
+            +loanPeriodDays()* int
+            +borrow(copy: Copy, today: LocalDate) BorrowResult
+        }
+        class Student {
+            <<entity>>
+            -studentNo: String
+            +maxLoans() int
+            +loanPeriodDays() int
+        }
+        class Staff {
+            <<entity>>
+            -department: String
+            +maxLoans() int
+            +loanPeriodDays() int
+        }
+        class Loan {
+            <<entity>>
+            -id: UUID
+            -borrowedOn: LocalDate
+            -dueOn: LocalDate
+            -returnedOn: LocalDate
+        }
+        class Copy {
+            <<entity>>
+            -barcode: String
+            -status: CopyStatus
+        }
+        class Book {
+            <<entity>>
+            -isbn: String
+            -title: String
+        }
+        class LoanRepository {
+            <<repository>>
+        }
+        class MemberRepository {
+            <<repository>>
+        }
+        class CopyRepository {
+            <<repository>>
+        }
+        class FineRepository {
+            <<repository>>
+        }
+        class NotificationChannel {
+            <<interface>>
+        }
+        class FeePolicy {
+            <<abstract>>
+        }
+        class BorrowResult {
+            <<interface>>
+        }
+        class CopyStatus {
+            <<enumeration>>
+            AVAILABLE
+            ON_LOAN
+            RESERVED
+            LOST
+            WITHDRAWN
+        }
+    }
+
+    namespace repository {
+        class JpaLoanRepository {
+            <<repository>>
+        }
+    }
+
+    namespace infrastructure {
+        class EmailChannel {
+            <<adapter>>
+        }
+    }
+
+    class JavaMailSender {
+        <<external>>
+    }
+    class StripeClient {
+        <<external>>
+    }
+    class Clock {
+        <<external>>
+    }
+
+    %% Web associations and parameter/return dependencies
+    MemberController "0..*" --> "1" MemberService : memberService
+    MemberController ..> RegisterMemberRequest : uses
+    MemberController ..> MemberDto : returns
+    LoanController "0..*" --> "1" LoanService : loanService
+    LoanController ..> BorrowRequest : uses
+    LoanController ..> LoanDto : returns
+
+    %% Service associations (all class-typed fields)
+    MemberService "0..*" --> "1" MemberRepository : members
+    MemberService "0..*" --> "1" JavaMailSender : mail
+    MemberService ..> RegisterMemberRequest : uses
+    MemberService ..> Member : returns
+
+    LoanService "0..*" --> "1" LoanRepository : loans
+    LoanService "0..*" --> "1" CopyRepository : copies
+    LoanService "0..*" --> "1" MemberRepository : members
+    LoanService "0..*" --> "1" Clock : clock
+    LoanService "0..*" --> "1" FeePolicy : feePolicy
+    LoanService "0..*" --> "1" JavaMailSender : mail
+    LoanService ..> Loan : returns
+
+    FineService "0..*" --> "1" FineRepository : fines
+    FineService "0..*" --> "1" StripeClient : stripe
+
+    %% Domain associations (bidirectional in prototype where mappedBy is present)
+    Member "1" -- "0..*" Loan : loans
+    Loan "0..*" --> "1" Copy : copy
+    Book "1" *-- "1..*" Copy : copies
+    Member ..> Copy : uses
+    Member ..> BorrowResult : returns
+
+    %% Domain inheritance
+    Member <|-- Student
+    Member <|-- Staff
+
+    %% Repository and infrastructure realizations
+    LoanRepository <|-- JpaLoanRepository
+    NotificationChannel <|.. EmailChannel
+    EmailChannel "0..*" --> "1" JavaMailSender : sender
+
+    %% Notes highlighting prototype characteristics and gaps
+    note for Member "Abstract entity, JOINED inheritance; email is raw String instead of Email record"
+    note for Book "Bidirectional composition: mappedBy='book', cascade=ALL, orphanRemoval=true"
+    note for Copy "Has @ManyToOne Book book back-reference"
+    note for RegisterMemberRequest "Uses raw String kind discriminator"
+    note for LoanService "6 field dependencies including JavaMailSender and Clock"
+    note for FineService "Depends directly on StripeClient; pay() returns Fine, which is missing from inventory"
+    note for EmailChannel "Implements NotificationChannel, but no service injects it yet"
+    note for JpaLoanRepository "Extends JpaRepository~Loan, UUID~ and LoanRepository; other Jpa* adapters follow the same pattern"

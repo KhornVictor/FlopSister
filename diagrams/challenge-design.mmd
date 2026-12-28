@@ -1,0 +1,365 @@
+classDiagram
+    direction TB
+
+    namespace web {
+        class MemberController {
+            <<controller>>
+            +register(req: RegisterMemberRequest) ResponseEntity~MemberDto~
+            +get(id: UUID) ResponseEntity~MemberDto~
+        }
+        class LoanController {
+            <<controller>>
+            +borrow(req: BorrowRequest) ResponseEntity~BorrowResponse~
+            +giveBack(loanId: UUID) ResponseEntity~LoanDto~
+        }
+        class RegisterMemberRequest {
+            <<dto>>
+            -name: String
+            -email: String
+            -phoneNumber: String
+            -kind: MemberKind
+            -studentNo: String
+            -programme: String
+            -department: String
+            -contactPreference: ContactPreference
+        }
+        class MemberDto {
+            <<dto>>
+            -id: UUID
+            -name: String
+            -email: String
+            -kind: MemberKind
+            -activeLoans: int
+        }
+        class BorrowRequest {
+            <<dto>>
+            -memberId: UUID
+            -barcode: String
+        }
+        class BorrowResponse {
+            <<dto>>
+            -success: boolean
+            -loanId: UUID
+            -dueOn: LocalDate
+            -reason: String
+        }
+        class LoanDto {
+            <<dto>>
+            -loanId: UUID
+            -memberId: UUID
+            -barcode: String
+            -borrowedOn: LocalDate
+            -dueOn: LocalDate
+            -returnedOn: LocalDate
+        }
+        class MemberKind {
+            <<enumeration>>
+            STUDENT
+            STAFF
+        }
+    }
+
+    namespace service {
+        class MemberService {
+            <<service>>
+            +register(member: Member) Member
+            +find(id: UUID) Optional~Member~
+        }
+        class LoanService {
+            <<service>>
+            +borrow(memberId: UUID, barcode: String, today: LocalDate) BorrowResult
+            +giveBack(loanId: UUID, today: LocalDate) Loan
+        }
+        class FineService {
+            <<service>>
+            +assess(loan: Loan, today: LocalDate) Money
+            +pay(fineId: Long, cardToken: String) Fine
+            +payFine(amount: Money, token: String) Receipt
+        }
+        class NotificationService {
+            <<service>>
+            +notifyMember(to: Member, notification: Notification, preference: ContactPreference) void
+        }
+    }
+
+    namespace domain {
+        class Member {
+            <<entity>>
+            -id: UUID
+            -name: String
+            -email: Email
+            -phoneNumber: String
+            -contactPreference: ContactPreference
+            +maxLoans()* int
+            +loanPeriodDays()* int
+            +canBorrow() boolean
+            +borrow(copy: Copy, today: LocalDate) BorrowResult
+        }
+        class Student {
+            <<entity>>
+            -studentNo: String
+            -programme: String
+            +maxLoans() int
+            +loanPeriodDays() int
+        }
+        class Staff {
+            <<entity>>
+            -department: String
+            +maxLoans() int
+            +loanPeriodDays() int
+        }
+        class Loan {
+            <<entity>>
+            -id: UUID
+            -borrowedOn: LocalDate
+            -dueOn: LocalDate
+            -returnedOn: LocalDate
+            +isOverdue(today: LocalDate) boolean
+            +daysLate(today: LocalDate) int
+            +markReturned(returnedOn: LocalDate) void
+        }
+        class Copy {
+            <<entity>>
+            -barcode: String
+            -shelf: String
+            -status: CopyStatus
+            +markOnLoan() void
+            +markAvailable() void
+            +markLost() void
+        }
+        class Book {
+            <<entity>>
+            -isbn: String
+            -title: String
+            -authors: List~String~
+            -publishedYear: int
+            +addCopy(barcode: String, shelf: String) Copy
+        }
+        class Fine {
+            <<entity>>
+            -fineId: Long
+            -amount: Money
+            -issuedOn: LocalDate
+            -paid: boolean
+            +markPaid() void
+        }
+        class Reservation {
+            <<entity>>
+            -reservationId: Long
+            -reservedOn: LocalDate
+            -queuePosition: int
+            -status: ReservationStatus
+        }
+        class Money {
+            <<record>>
+            -amount: BigDecimal
+            -currency: String
+        }
+        class Email {
+            <<record>>
+            -value: String
+        }
+        class CopyStatus {
+            <<enumeration>>
+            AVAILABLE
+            ON_LOAN
+            RESERVED
+            LOST
+            WITHDRAWN
+        }
+        class ReservationStatus {
+            <<enumeration>>
+            WAITING
+            NOTIFIED
+            FULFILLED
+            CANCELLED
+        }
+        class ContactPreference {
+            <<enumeration>>
+            EMAIL
+            SMS
+        }
+        class BorrowResult {
+            <<interface>>
+        }
+        class Borrowed {
+            <<record>>
+        }
+        class Rejected {
+            <<record>>
+            -reason: String
+        }
+        class Notification {
+            <<value>>
+            -message: String
+        }
+        class Receipt {
+            <<record>>
+            -receiptId: String
+            -amount: Money
+        }
+        class FeePolicy {
+            <<abstract>>
+            +compute(loan: Loan, today: LocalDate) Money
+            #fee(daysLate: int)* Money
+            #cap()* Money
+        }
+        class DailyFeePolicy {
+            <<policy>>
+            #fee(daysLate: int) Money
+            #cap() Money
+        }
+        class FlatFeePolicy {
+            <<policy>>
+            #fee(daysLate: int) Money
+            #cap() Money
+        }
+        class NotificationChannel {
+            <<interface>>
+            +send(to: Member, notification: Notification) void
+            +supports(preference: ContactPreference) boolean
+        }
+        class PaymentGateway {
+            <<interface>>
+            +charge(amount: Money, token: String) Receipt
+        }
+        class LoanRepository {
+            <<repository>>
+            +findById(id: UUID) Optional~Loan~
+            +save(loan: Loan) Loan
+            +findOverdue(today: LocalDate) List~Loan~
+        }
+        class MemberRepository {
+            <<repository>>
+            +findById(id: UUID) Optional~Member~
+            +save(member: Member) Member
+        }
+        class CopyRepository {
+            <<repository>>
+            +findById(barcode: String) Optional~Copy~
+            +save(copy: Copy) Copy
+        }
+        class FineRepository {
+            <<repository>>
+            +findById(fineId: Long) Optional~Fine~
+            +save(fine: Fine) Fine
+        }
+        class ReservationRepository {
+            <<repository>>
+            +findById(reservationId: Long) Optional~Reservation~
+            +findByBookIsbn(isbn: String) List~Reservation~
+            +save(reservation: Reservation) Reservation
+        }
+    }
+
+    namespace repository {
+        class JpaLoanRepository {
+            <<repository>>
+        }
+        class JpaMemberRepository {
+            <<repository>>
+        }
+        class JpaCopyRepository {
+            <<repository>>
+        }
+        class JpaFineRepository {
+            <<repository>>
+        }
+        class JpaReservationRepository {
+            <<repository>>
+        }
+    }
+
+    namespace infrastructure {
+        class EmailChannel {
+            <<adapter>>
+            +send(to: Member, notification: Notification) void
+            +supports(preference: ContactPreference) boolean
+        }
+        class SmsChannel {
+            <<adapter>>
+            +send(to: Member, notification: Notification) void
+            +supports(preference: ContactPreference) boolean
+        }
+        class StripePaymentGateway {
+            <<adapter>>
+            +charge(amount: Money, token: String) Receipt
+        }
+    }
+
+    %% Web associations and dependencies
+    MemberController "0..*" --> "1" MemberService : memberService
+    MemberController ..> RegisterMemberRequest : uses
+    MemberController ..> MemberDto : returns
+    MemberController ..> MemberKind : uses
+    LoanController "0..*" --> "1" LoanService : loanService
+    LoanController ..> BorrowRequest : uses
+    LoanController ..> BorrowResponse : returns
+    LoanController ..> LoanDto : returns
+    LoanController ..> BorrowResult : handles
+
+    %% Service associations (every arrow leaving service ends in domain; LoanService has 4)
+    MemberService "0..*" --> "1" MemberRepository : members
+    MemberService "0..*" --> "1..*" NotificationChannel : channels
+    MemberService ..> Member : registers
+    MemberService ..> Notification : creates
+
+    LoanService "0..*" --> "1" LoanRepository : loans
+    LoanService "0..*" --> "1" MemberRepository : members
+    LoanService "0..*" --> "1" CopyRepository : copies
+    LoanService "0..*" --> "1..*" NotificationChannel : channels
+    LoanService ..> BorrowResult : returns
+    LoanService ..> Loan : returns
+    LoanService ..> Notification : creates
+
+    FineService "0..*" --> "1" FineRepository : fines
+    FineService "0..*" --> "1" FeePolicy : feePolicy
+    FineService "0..*" --> "1" PaymentGateway : paymentGateway
+    FineService ..> Fine : updates
+    FineService ..> Loan : assesses
+    FineService ..> Money : returns
+    FineService ..> Receipt : returns
+
+    NotificationService "0..*" --> "1..*" NotificationChannel : channels
+    NotificationService ..> Member : notifies
+    NotificationService ..> Notification : sends
+
+    %% Domain associations
+    Book "1" *-- "1..*" Copy : copies
+    Member "1" -- "0..*" Loan : loans
+    Loan "0..*" --> "1" Copy : copy
+    Member "1" -- "0..*" Fine : fines
+    Fine "0..1" --> "1" Loan : loan
+    Reservation "0..*" --> "1" Book : book
+    Reservation "0..3" --> "1" Member : holder
+
+    %% Domain inheritance and sealed result hierarchy
+    Member <|-- Student
+    Member <|-- Staff
+    FeePolicy <|-- DailyFeePolicy
+    FeePolicy <|-- FlatFeePolicy
+    BorrowResult <|.. Borrowed
+    BorrowResult <|.. Rejected
+    Borrowed "0..1" --> "1" Loan : loan
+    Member ..> BorrowResult : returns
+    Member ..> Copy : borrows
+
+    %% Repository adapters
+    LoanRepository <|-- JpaLoanRepository
+    MemberRepository <|-- JpaMemberRepository
+    CopyRepository <|-- JpaCopyRepository
+    FineRepository <|-- JpaFineRepository
+    ReservationRepository <|-- JpaReservationRepository
+
+    %% Infrastructure adapters
+    NotificationChannel <|.. EmailChannel
+    NotificationChannel <|.. SmsChannel
+    PaymentGateway <|.. StripePaymentGateway
+
+    %% Key architecture notes
+    note for Book "ADR-0001: Unidirectional composition with @JoinColumn(book_isbn); no Book field on Copy"
+    note for NotificationChannel "ADR-0002: All notifications go through NotificationChannel; services never see JavaMailSender"
+    note for Member "Abstract entity with JOINED inheritance; uses validated Email record"
+    note for BorrowResult "Sealed interface: permits Borrowed, Rejected"
+    note for LoanService "Exactly 4 associations, all into domain"
+    note for Reservation "Queue ordered by queuePosition; max 3 per member is a domain constraint"

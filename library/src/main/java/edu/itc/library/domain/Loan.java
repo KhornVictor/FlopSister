@@ -67,6 +67,16 @@ public class Loan {
         );
     }
 
+    public void markReturned(LocalDate returnedOn) {
+        if (returnedOn == null) {
+            throw new IllegalArgumentException("Return date is required");
+        }
+        if (this.returnedOn != null) {
+            throw new IllegalStateException("Loan is already returned");
+        }
+        this.returnedOn = returnedOn;
+    }
+
     public UUID getLoanId() {
         return id;
     }

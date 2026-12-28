@@ -53,4 +53,16 @@ public class Fine {
     public Money amount() {
         return amount;
     }
+
+    public Long fineId() {
+        return fineId;
+    }
+
+    public Loan loan() {
+        return loan;
+    }
+
+    public LocalDate issuedOn() {
+        return issuedOn;
+    }
 }

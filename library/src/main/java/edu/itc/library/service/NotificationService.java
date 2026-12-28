@@ -2,11 +2,14 @@ package edu.itc.library.service;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import edu.itc.library.domain.Member;
 import edu.itc.library.domain.ContactPreference;
 import edu.itc.library.domain.Notification;
 import edu.itc.library.domain.NotificationChannel;
 
+@Service
 public class NotificationService {
 
     private final List<NotificationChannel> channels;
