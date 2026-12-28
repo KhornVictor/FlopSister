@@ -212,3 +212,131 @@ Task 4 demonstrates the translation of UML class diagrams into Java classes, rec
 The implementation separates domain logic from application services and persistence adapters, applies JOINED inheritance, models composition and associations, and uses a sealed interface to represent borrowing outcomes.
 
 All nine tests passed, and the Spring Boot application successfully initialized the H2 database.
+---
+
+## Task 5 – SOLID Review of LibraryManager
+
+### 1. Before Refactoring
+
+The legacy `LibraryManager` combines borrowing, returning, fine calculation, payment, notifications, catalogue export, reporting and member registration.
+
+It directly depends on five concrete technology classes:
+
+- `JdbcTemplate`
+- `JavaMailSender`
+- `TwilioClient`
+- `StripeClient`
+- `PdfWriter`
+
+![Task 5 Before Diagram](diagrams/task5-before.png)
+
+Mermaid source: [task5-before.mmd](diagrams/task5-before.mmd)
+
+**Operation count note:** The assignment requests nine operations, but the supplied `LibraryManager` code explicitly declares eight methods. This diagram includes all eight supplied methods rather than inventing a ninth.
+
+### 2. SOLID Violations and Design Smells
+
+| # | Principle | Smell in LibraryManager | Explanation |
+|---|---|---|---|
+| 1 | SRP | God class with many responsibilities | Borrowing, returning, fines, payments, notifications, exports, reports and registration are handled by one class. |
+| 2 | OCP | Member type string conditionals | Adding another member type requires changing the STUDENT/STAFF conditional logic. |
+| 3 | LSP | Member behavior is not polymorphic | Different member types are selected using strings instead of substitutable Member subtypes. |
+| 4 | DIP | Direct dependency on StripeClient | Fine payment depends on a concrete payment provider rather than a PaymentGateway abstraction. |
+| 5 | DIP | Direct dependency on communication technologies | The class directly uses JavaMailSender and TwilioClient instead of NotificationChannel. |
+| 6 | SRP | SQL mixed with application logic | The class contains database queries and updates alongside business rules and use-case coordination. |
+| 7 | SRP | Export and report generation mixed with business logic | CSV file handling and PDF generation are responsibilities unrelated to borrowing or fine calculation. |
+| 8 | OCP | Notification preference conditional | Adding another notification channel requires modifying the SMS-versus-email conditional. |
+| 9 | DIP | Concrete PDF writer dependency | Monthly reporting depends directly on PdfWriter instead of a report-writing abstraction. |
+
+### 3. After Refactoring
+
+The replacement design separates application services, domain abstractions, repository adapters and infrastructure adapters.
+
+![Task 5 After Diagram](diagrams/task5-after.png)
+
+Mermaid source: [task5-after.mmd](diagrams/task5-after.mmd)
+
+The five application services have focused responsibilities:
+
+| Service | Responsibility |
+|---|---|
+| LoanService | Coordinate borrowing and loan operations |
+| FineService | Assess and pay fines |
+| NotificationService | Select and send notifications |
+| CatalogueService | Handle catalogue export operations |
+| ReportService | Coordinate monthly report generation |
+
+The domain defines abstractions such as LoanRepository, MemberRepository, FeePolicy, NotificationChannel, PaymentGateway and ReportWriter.
+
+Infrastructure and repository adapters implement these abstractions. Services do not directly depend on concrete infrastructure classes.
+
+### 4. Refactoring Decision Table
+
+| # | Change | Principle | Before | After |
+|---|---|---|---|---|
+| 1 | Split LibraryManager into five services | SRP | One class with eight supplied methods and five technology dependencies | LoanService, FineService, NotificationService, CatalogueService and ReportService |
+| 2 | Replace member type conditionals with polymorphism | OCP, LSP | STUDENT/STAFF string comparisons for limits and periods | Member.maxLoans() and Member.loanPeriodDays() overridden by Student and Staff |
+| 3 | Introduce repository abstractions | DIP | LibraryManager executes SQL directly through JdbcTemplate | Services depend on LoanRepository, MemberRepository and CopyRepository |
+| 4 | Abstract notification channels | OCP, DIP | Direct mail/SMS dependencies and an SMS preference conditional | NotificationChannel implemented by EmailChannel and SmsChannel |
+| 5 | Abstract payment processing | DIP | Direct StripeClient dependency | FineService depends on PaymentGateway, implemented by StripePaymentGateway |
+| 6 | Extract fine calculation policy | SRP, OCP, DIP | Fine calculation rules are embedded in LibraryManager | FineService delegates assessment to FeePolicy; DailyFeePolicy supplies the default rules |
+| 7 | Separate report generation | SRP, DIP | Monthly report generation directly uses PdfWriter | ReportService depends on ReportWriter, implemented by PdfReportWriter |
+| 8 | Separate catalogue export | SRP | CSV file I/O and catalogue SQL are handled inside LibraryManager | CatalogueService handles the catalogue use case through domain abstractions |
+
+### 5. Implemented Refactoring: FineService and FeePolicy
+
+The original `computeFine(String loanId, LocalDate today)` method combines database access and fine calculation.
+
+The refactored implementation uses:
+
+```java
+public Money assess(Loan loan, LocalDate today) {
+    return feePolicy.compute(loan, today);
+}
+```
+
+`FineService` receives a `FeePolicy` through constructor injection. It does not calculate late days, choose a daily rate or apply a maximum fine itself.
+
+`LibraryConfig` configures `DailyFeePolicy` as the default Spring bean using `@Bean`.
+
+The default policy uses:
+
+| Rule | Value |
+|---|---:|
+| Daily fine | USD 0.50 |
+| Maximum fine | USD 20.00 |
+| Currency | USD |
+
+### 6. FineService Unit Tests
+
+`FineServiceTest` verifies the delegation behavior without starting a Spring application context.
+
+| Test | Purpose | Expected result |
+|---|---|---|
+| assessDelegatesToPolicy | Uses a fake FeePolicy that returns a predetermined amount | Service returns exactly the policy's amount |
+| onTimeLoanProducesNoFine | Assesses a loan that is not overdue | Zero fine |
+
+Run the focused test:
+
+```bash
+mvn -q -f library/pom.xml test -Dtest=FineServiceTest
+```
+
+Expected result:
+
+- Tests run: 2
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+
+### 7. SOLID Design Outcome
+
+The refactored design improves separation of responsibilities and reduces coupling to concrete technologies.
+
+- SRP: Application services have focused responsibilities.
+- OCP: New member types and notification channels can be added through polymorphism and implementations of existing abstractions.
+- LSP: Student and Staff provide their own member-specific behavior through the Member contract.
+- ISP: NotificationChannel and PaymentGateway expose focused contracts for their respective responsibilities.
+- DIP: Services depend on domain abstractions instead of concrete infrastructure implementations.
+
+The after diagram represents the proposed architecture. The FineService delegation and its two unit tests are implemented and verified. The remaining services and adapters in the diagram describe the intended design and are not all implemented by this Task 5 refactoring.

@@ -1,0 +1,42 @@
+﻿classDiagram
+    direction LR
+
+    class LibraryManager {
+        <<Service>>
+        +borrow(memberId, barcode)
+        +returnCopy(loanId)
+        +computeFine(loanId, today) BigDecimal
+        +chargeFine(fineId, cardToken)
+        +sendOverdueNotices()
+        +exportCatalogueCsv(target)
+        +printMonthlyReport(month)
+        +registerMember(form)
+    }
+
+    class JdbcTemplate {
+        <<Concrete technology>>
+    }
+
+    class JavaMailSender {
+        <<Concrete technology>>
+    }
+
+    class TwilioClient {
+        <<Concrete technology>>
+    }
+
+    class StripeClient {
+        <<Concrete technology>>
+    }
+
+    class PdfWriter {
+        <<Concrete technology>>
+    }
+
+    LibraryManager --> JdbcTemplate : jdbc
+    LibraryManager --> JavaMailSender : mail
+    LibraryManager --> TwilioClient : sms
+    LibraryManager --> StripeClient : stripe
+    LibraryManager --> PdfWriter : pdf
+
+    note for LibraryManager "God class: eight methods explicitly supplied in the assignment. The stated ninth operation is missing from the supplied code."

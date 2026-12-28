@@ -1,0 +1,122 @@
+﻿classDiagram
+    direction TB
+
+    namespace service {
+        class LoanService
+        class FineService {
+            +assess(loan, today) Money
+            +payFine(amount, token) Receipt
+        }
+        class NotificationService
+        class CatalogueService
+        class ReportService
+    }
+
+    namespace domain {
+        class Member {
+            <<abstract>>
+            +maxLoans()* int
+            +loanPeriodDays()* int
+        }
+        class Student {
+            +maxLoans() int
+            +loanPeriodDays() int
+        }
+        class Staff {
+            +maxLoans() int
+            +loanPeriodDays() int
+        }
+
+        class Loan
+        class Book
+        class Copy
+        class Fine
+        class Money
+        class Notification
+        class Receipt
+        class ContactPreference
+
+        class LoanRepository {
+            <<interface>>
+        }
+        class MemberRepository {
+            <<interface>>
+        }
+        class CopyRepository {
+            <<interface>>
+        }
+        class FeePolicy {
+            <<abstract>>
+            +compute(loan, today) Money
+        }
+        class NotificationChannel {
+            <<interface>>
+        }
+        class PaymentGateway {
+            <<interface>>
+        }
+        class ReportWriter {
+            <<interface>>
+        }
+    }
+
+    namespace repository {
+        class JpaLoanRepository
+        class JpaMemberRepository
+        class JpaCopyRepository
+    }
+
+    namespace infrastructure {
+        class EmailChannel
+        class SmsChannel
+        class StripePaymentGateway
+        class PdfReportWriter
+    }
+
+    %% Service to domain only
+    LoanService --> LoanRepository
+    LoanService --> MemberRepository
+    LoanService --> CopyRepository
+    LoanService --> Member
+
+    FineService --> FeePolicy
+    FineService --> PaymentGateway
+    FineService --> Loan
+    FineService --> Money
+
+    NotificationService --> NotificationChannel
+    NotificationService --> Member
+    NotificationService --> Notification
+    NotificationService --> ContactPreference
+
+    CatalogueService --> CopyRepository
+    CatalogueService --> Book
+
+    ReportService --> LoanRepository
+    ReportService --> ReportWriter
+
+    %% Domain polymorphism
+    Member <|-- Student
+    Member <|-- Staff
+
+    %% Repository implementations
+    LoanRepository <|.. JpaLoanRepository
+    MemberRepository <|.. JpaMemberRepository
+    CopyRepository <|.. JpaCopyRepository
+
+    %% Infrastructure implementations
+    NotificationChannel <|.. EmailChannel
+    NotificationChannel <|.. SmsChannel
+    PaymentGateway <|.. StripePaymentGateway
+    ReportWriter <|.. PdfReportWriter
+
+    %% Domain associations
+    Book "1" *-- "1..*" Copy : copies
+    Member "1" -- "0..*" Loan : loans
+    Loan --> Copy
+    Fine --> Loan
+
+    note for Member "Loan limits and periods are polymorphic operations."
+    note for Student "Maximum loans: 5 | Period: 14 days"
+    note for Staff "Maximum loans: 10 | Period: 30 days"
+    note for FeePolicy "DailyFeePolicy is the configured default policy."
