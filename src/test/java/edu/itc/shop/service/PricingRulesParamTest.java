@@ -62,7 +62,8 @@ class PricingRulesParamTest {
             Arguments.of(Money.of("100.00"), Percent.of(15), Money.of("85.00")),
             Arguments.of(Money.of("0.01"), Percent.of(50), Money.of("0.01")),
             Arguments.of(Money.of("100.00"), Percent.of(100), Money.of("0.00")),
-            Arguments.of(Money.of("10.00"), Percent.of(33), Money.of("6.70"))
+            Arguments.of(Money.of("10.00"), Percent.of(33), Money.of("6.70")),
+            Arguments.of(Money.ZERO, Percent.of(50), Money.ZERO)
         );
     }
 

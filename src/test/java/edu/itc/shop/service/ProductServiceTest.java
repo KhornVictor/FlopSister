@@ -104,6 +104,7 @@ class ProductServiceTest {
 
         ProductDto result = service.get(42L);
 
+        assertThat(result.id()).isNull();
         assertThat(result.sku()).isEqualTo("KB-01");
         assertThat(result.name()).isEqualTo("Keyboard");
 
@@ -165,6 +166,56 @@ class ProductServiceTest {
                 .hasMessage("Product 42 has 5 in stock, cannot remove 10");
 
         assertThat(mouse.stock()).isEqualTo(5);
+        verify(repo, never()).save(any(Product.class));
+        verifyNoInteractions(prices);
+    }
+
+    @Test
+    void restockAllowsRemovingAllUnitsToReachZero() {
+        Product keyboard = ProductBuilder.aProduct()
+                .withSku("KB-02")
+                .withName("Keyboard")
+                .withPriceCents(4990)
+                .withStock(5)
+                .build();
+
+        when(repo.findById(7L)).thenReturn(Optional.of(keyboard));
+
+        ProductDto result = service.restock(7L, -5);
+
+        assertThat(result.stock()).isZero();
+        assertThat(keyboard.stock()).isZero();
+        verify(repo).save(keyboard);
+        verifyNoInteractions(prices);
+    }
+
+    @Test
+    void restockAddsPositiveDeltaAndSaves() {
+        Product keyboard = ProductBuilder.aProduct()
+                .withSku("KB-03")
+                .withName("Keyboard")
+                .withPriceCents(4990)
+                .withStock(5)
+                .build();
+
+        when(repo.findById(8L)).thenReturn(Optional.of(keyboard));
+
+        ProductDto result = service.restock(8L, 3);
+
+        assertThat(result.stock()).isEqualTo(8);
+        assertThat(keyboard.stock()).isEqualTo(8);
+        verify(repo).save(keyboard);
+        verifyNoInteractions(prices);
+    }
+
+    @Test
+    void restockThrowsWhenProductDoesNotExist() {
+        when(repo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.restock(99L, 5))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessage("Product 99 not found");
+
         verify(repo, never()).save(any(Product.class));
         verifyNoInteractions(prices);
     }

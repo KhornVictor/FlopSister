@@ -151,7 +151,61 @@ Three things that are easy to miss:
 ./mvnw test -Dtest=MoneyTest     # one class
 ```
 
-Describe here how to run your end-to-end test when you do the challenge.
+### Challenge tests
+
+#### Regression suite (`#101`, `#102`, `#103`)
+
+```bash
+./mvnw test -Dtest='edu.itc.shop.regression.**'
+```
+
+On Windows PowerShell, quote the `-Dtest` argument:
+
+```powershell
+.\mvnw.cmd test "-Dtest=edu.itc.shop.regression.**"
+```
+
+#### Consumer-driven contract test (Pact JVM)
+
+Runs `PriceClient` against the Pact mock server and writes `target/pacts/shop-price-api.json`
+containing only the fields `PriceClient` reads (`amount` and `currency`):
+
+```bash
+./mvnw test -Dtest=PriceClientPactTest
+```
+
+#### End-to-end test (Playwright)
+
+`ProductPageE2E` is tagged `@Tag("e2e")` and excluded from the default `./mvnw test` build.
+The `e2e` Maven profile activates automatically when `-Dgroups=e2e` is passed.
+
+Run standalone (starts the application on a random port with the `test` profile and seeds `KB-01`):
+
+```bash
+./mvnw test -Dgroups=e2e
+```
+
+Or run against an already running server (for example `./mvnw spring-boot:run`):
+
+```bash
+./mvnw -q test -Dgroups=e2e -Dshop.url=http://localhost:8080
+```
+
+Playwright `1.56.0` is used to match the pre-installed Chromium revision (`chromium-1194`). If browsers
+are not yet installed on another machine, install Chromium once with:
+
+```bash
+./mvnw exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
+```
+
+#### Mutation testing (PIT)
+
+```bash
+./mvnw test-compile org.pitest:pitest-maven:mutationCoverage
+```
+
+Open `target/pit-reports/index.html` for the HTML report and see [MUTATION.md](MUTATION.md) for the
+before/after analysis.
 ## Task 2 — Parameterized and Repeated Tests
 
 This task adds parameterized tests and repeated tests using JUnit 5.
