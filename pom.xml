@@ -154,6 +154,13 @@
       <version>4.7.7</version>
       <scope>test</scope>
     </dependency>
+    <!-- End-to-end browser tests (Playwright for Java; matches pre-installed chromium-1194) -->
+    <dependency>
+      <groupId>com.microsoft.playwright</groupId>
+      <artifactId>playwright</artifactId>
+      <version>1.56.0</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -174,6 +181,13 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <argLine>@{argLine} -javaagent:"${org.mockito:mockito-core:jar}"</argLine>
+          <includes>
+            <include>**/Test*.java</include>
+            <include>**/*Test.java</include>
+            <include>**/*Tests.java</include>
+            <include>**/*TestCase.java</include>
+            <include>**/*E2E.java</include>
+          </includes>
           <excludedGroups>${excludedGroups}</excludedGroups>
         </configuration>
       </plugin>
@@ -192,4 +206,20 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Allows running "./mvnw test -Dgroups=e2e" without passing -DexcludedGroups= -->
+    <profile>
+      <id>e2e</id>
+      <activation>
+        <property>
+          <name>groups</name>
+          <value>e2e</value>
+        </property>
+      </activation>
+      <properties>
+        <excludedGroups/>
+      </properties>
+    </profile>
+  </profiles>
 </project>
