@@ -38,6 +38,16 @@ Every baseline non-killed mutant (2 `SURVIVED` and 8 `NO_COVERAGE`) represented 
 | `edu.itc.shop.service.TaxTable` (`name()`) | 16 | `NO_COVERAGE` | `EmptyObjectReturnValsMutator` | Replaced record accessor `name()` return with `""`. No test read `table.name()`. | Added `TaxTableTest.loadsTableNameAndRates()` asserting `table.name()` equals `"eu-2026"` (plus unknown-table and `null`-country rejection tests). |
 | `edu.itc.shop.service.TaxTable` (`rates()`) | 16 | `NO_COVERAGE` | `EmptyObjectReturnValsMutator` | Replaced record accessor `rates()` return with `Collections.emptyMap()`. No test inspected `table.rates()`. | Asserted `DE=19`, `FR=20`, and `IE=23` in `TaxTableTest.loadsTableNameAndRates()`. |
 
+## Post-Merge Verification (After Merging Task 5)
+
+After merging Task 5 (`eb5a9d5`, which adds `jacoco-maven-plugin` and `PriceClientTest`), PIT reported 68 mutations (`132/139 = 95%` line coverage) with one surviving boundary mutant:
+
+| Class | Line | Baseline Status | Mutator | Mutation & Why It Survived | What Changed |
+|---|---:|---|---|---|---|
+| `edu.itc.shop.domain.Product` (`<init>`) | 61 | `SURVIVED` | `ConditionalsBoundaryMutator` | Changed `priceCents < 0` to `priceCents <= 0`. No test constructed a free product (`priceCents == 0`). | Added `ProductTest.allowsZeroPriceAndRejectsNegativePrice()` asserting `0` is allowed and `-1` throws `IllegalArgumentException`. |
+
+Re-running PIT after adding `ProductTest` reached **68/68 (100%)** mutations killed, **0** no-coverage, **100%** test strength, and **133/139 (96%)** line coverage on mutated classes.
+
 ## Remaining Coverage Note
 
 The 11 uncovered lines remaining in mutated classes (`139/150`) are mostly `PriceClient`'s error-handling paths (5xx `onStatus` callback and `catch (ResourceAccessException)`) and `TaxTable`'s `IOException` catch block. PIT's default mutator set does not mutate `throw` statements or `catch` clauses, so they produce no mutants here; Task 5's `PriceClientTest` (not part of this branch) is where `PriceClient` error mapping is tested directly.

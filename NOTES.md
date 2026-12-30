@@ -57,11 +57,11 @@ After recording the demonstration, I removed the temporary StrictStubsDemoTest.j
 
 ## Task 5: coverage
 
-Line coverage of the whole project: 88.52% (239 out of 270 lines).
+Line coverage of the whole project (from `./mvnw -B clean verify`, excluding `ShopApplication` and `**/dto/**`): **91.08% (245 out of 269 lines)**.
 
 - Required line coverage: 80%
-- Instruction coverage: 86%
-- Branch coverage: 75%
+- Instruction coverage: 88.96% (1112 / 1250)
+- Branch coverage: 81.67% (49 / 60)
 
 The three classes with the lowest line coverage:
 
@@ -71,9 +71,9 @@ The three classes with the lowest line coverage:
 | ApiExceptionHandler | 3 | 9 | 75.00% |
 | Percent | 1 | 4 | 80.00% |
 
-The overall line coverage exceeds the required threshold by 8.52 percentage points. No additional exclusions or coverage tests were necessary.
+The overall line coverage exceeds the required threshold by 11.08 percentage points. No additional exclusions or extra coverage tests were necessary.
 
-The full test suite contains 258 tests: 254 regular tests executed by Surefire and 4 integration tests executed by Failsafe.
+The default verification suite contains **270 tests**: **266** regular tests executed by Surefire and **4** integration tests executed by Failsafe (plus **1** Playwright `e2e` test excluded from the default build and run with `-Dgroups=e2e`).
 
 
 ## Other observations

@@ -4,13 +4,11 @@ The starter project of **Lab-06: Testing in Java Web Applications (JUnit, Mockit
 
 It is a small shop application that works, and it has **no tests at all**. Writing them is the lab:
 `src/test` is empty on purpose.
-The application includes 258 tests covering unit testing,
-parameterized testing, Mockito, Spring Boot slice testing,
-and integration testing.
+The merged test suite includes **270** default tests (**266** Surefire + **4** Failsafe) plus **1** Playwright E2E test (`@Tag("e2e")`, excluded by default), covering unit testing, parameterized testing, Mockito, Spring Boot slice testing, integration testing, regression tests, consumer contracts, and browser E2E testing.
 
 JaCoCo enforces a minimum of 80% line coverage.
-The achieved line coverage is 88.52%.
-> CI status: [Passing — GitHub Actions](https://github.com/KhornVictor/FlopSister/actions/runs/50953084364)
+The achieved line coverage from `./mvnw -B clean verify` is **91.08%** (245/269 lines).
+> CI status: [Passing — GitHub Actions (pre-merge Task 5 run)](https://github.com/KhornVictor/FlopSister/actions/runs/50953084364) — _update this link to the new run after pushing the latest commit to `Lab06-TestinginJavaWebApplications`._
 
 ## What you need
 
@@ -220,10 +218,10 @@ before/after analysis.
 | Task 2 · Parameterized & repeated | `PricingRulesParamTest`, `IdGeneratorTest` | 222 | Done (`97a8617`) |
 | Task 3 · Mockito service tests | `ProductServiceTest`, `MoneyFormatterSpyTest` | 12 | Done (`c72ce4e`) |
 | Task 4 · Slice tests | `ProductControllerTest`, `ProductRepositoryTest`, `ProductQueryTest`, `JwtFilterTest` | 11 | Done (`02e00f9`) |
-| Task 5 · ITs, JaCoCo gate & CI | `ProductApiIT`, `ProductRepositoryPostgresIT`, `PriceClientTest` | — | Not yet implemented |
-| Challenge · Regression, Pact, E2E, PIT | `Bug101–103*Test`, `PriceClientPactTest`, `ProductPageE2E` (`e2e`), `TaxTableTest` | 7 default + 1 e2e | Done (`637c896`–`2f8cbf7`) |
+| Task 5 · ITs, JaCoCo gate & CI | `ProductApiIT`, `ProductRepositoryPostgresIT`, `PriceClientTest` | 6 (2 Surefire + 4 Failsafe) | Done (`eb5a9d5`) |
+| Challenge · Regression, Pact, E2E, PIT | `Bug101–103*Test`, `PriceClientPactTest`, `ProductPageE2E` (`e2e`), `TaxTableTest`, `ProductTest` | 8 default + 1 e2e | Done (`637c896`–`2f8cbf7`) |
 
-Default `./mvnw clean test` runs **263** tests (`0` failures, `0` errors, `0` skipped), with `ProductPageE2E` excluded by `@Tag("e2e")`.
+Default `./mvnw -B clean verify` runs **270** tests (**266** Surefire + **4** Failsafe; `0` failures, `0` errors, `0` skipped) with **91.08%** JaCoCo line coverage, and `ProductPageE2E` is excluded by `@Tag("e2e")`.
 
 ## Task 1 — Unit Tests with JUnit 6 - Khorn Victor (e20230078)
 
@@ -318,7 +316,24 @@ Layer-isolated Spring Boot 4 slice tests (timings recorded in [NOTES.md](NOTES.m
 
 ## Task 5 — Integration Tests, Coverage Gate, and CI - Hour Samnang (e20230372)
 
-Not yet implemented on this branch (`ProductApiIT`, `ProductRepositoryPostgresIT`, `PriceClientTest`, `maven-failsafe-plugin`, `jacoco-maven-plugin` 80% line-coverage gate, and `.github/workflows/ci.yml`).
+Merged in `eb5a9d5` (`samnang-task5-lab6`):
+
+- `ProductApiIT` (2 tests, Failsafe, `@SpringBootTest(webEnvironment = RANDOM_PORT)` + `@AutoConfigureTestRestTemplate` + `@ActiveProfiles("test")` + `@MockitoBean PriceClient`):
+  - `POST /api/products` with admin JWT → `201` with `Location` header, then `GET` the location → `200` with `"Mechanical Keyboard"`.
+  - `GET /api/products/999` → `404` problem detail with `"Product 999 not found"`.
+- `ProductRepositoryPostgresIT` (2 tests, Failsafe, `@DataJpaTest` + `@Testcontainers(disabledWithoutDocker = true)` + `@ServiceConnection PostgreSQLContainer("postgres:17-alpine")`):
+  - Verifies `findByNameContainingIgnoreCase("KEYBOARD")` and native PostgreSQL `ILIKE` query `searchByPattern("%KEY%")` on real PostgreSQL (skipped cleanly when Docker is unavailable).
+- `PriceClientTest` (2 tests, Surefire, `@RestClientTest(PriceClient.class)` + `MockRestServiceServer`):
+  - Parses a `200` JSON response to `Money.of("49.90")` and calls `server.verify()`.
+  - Maps `5xx` server errors to `PriceUnavailableException` containing status `500` and SKU.
+- Build & CI:
+  - `maven-failsafe-plugin` runs `*IT` classes in the `verify` phase.
+  - `jacoco-maven-plugin` `0.8.14` generates reports and enforces `>= 0.80` bundle line coverage (achieved **91.08%**; lowest 3 classes documented in [NOTES.md](NOTES.md)).
+  - `.github/workflows/ci.yml` runs `./mvnw -B --no-transfer-progress verify` on `push` (`main`, `'lab-*'`, `Lab06-TestinginJavaWebApplications`, `samnang-task5-lab6`) and `pull_request`, and uploads Surefire, Failsafe, and JaCoCo reports as artifacts.
+
+```bash
+./mvnw -B verify
+```
 
 ## Challenge — Regression Suite, Pact Contract, Playwright E2E, and PIT - Khorn Victor (e20230078)
 
@@ -332,5 +347,5 @@ Not yet implemented on this branch (`ProductApiIT`, `ProductRepositoryPostgresIT
   - Uses Playwright `1.56.0` (headless Chromium) to open `/products/KB-01`, verify heading and `"49,90 €"` price, click **Add to cart**, and assert cart counter updates from `0` to `1`.
   - Excluded from default `./mvnw test`; activated automatically with `-Dgroups=e2e` (see [Running the tests](#end-to-end-test-playwright)).
 - **Mutation testing** (PIT `1.31.1` + `pitest-junit5-plugin:1.2.3`, commit `2f8cbf7`):
-  - Added `TaxTableTest` (3 tests) plus targeted tests/assertions in `ProductServiceTest` and `PricingRulesParamTest`.
-  - Killed all 10 non-killed baseline mutants: **67/77 (87%) → 77/77 (100%)** mutation score (**88% → 93%** line coverage on mutated classes). Full table in [MUTATION.md](MUTATION.md).
+  - Added `TaxTableTest` (3 tests) and `ProductTest` (1 test) plus targeted tests/assertions in `ProductServiceTest` and `PricingRulesParamTest`.
+  - Pre-merge: **67/77 (87%) → 77/77 (100%)**; post-merge (with JaCoCo plugin active): **67/68 (99%) → 68/68 (100%)** (**96%** line coverage on mutated classes). Full table in [MUTATION.md](MUTATION.md).
