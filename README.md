@@ -8,7 +8,7 @@ The merged test suite includes **270** default tests (**266** Surefire + **4** F
 
 JaCoCo enforces a minimum of 80% line coverage.
 The achieved line coverage from `./mvnw -B clean verify` is **91.08%** (245/269 lines).
-> CI status: [Passing — GitHub Actions (`Lab06-TestinginJavaWebApplications`, `cbe0b29`)](https://github.com/KhornVictor/FlopSister/actions/runs/52873388930)
+> CI status: https://github.com/KhornVictor/FlopSister/actions/runs/52873388930
 
 ## What you need
 
