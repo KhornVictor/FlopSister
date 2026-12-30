@@ -146,6 +146,14 @@
       <artifactId>spring-boot-resttestclient</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- ===== Challenge dependencies ===== -->
+    <!-- Consumer-driven contract tests (Pact JVM) -->
+    <dependency>
+      <groupId>au.com.dius.pact.consumer</groupId>
+      <artifactId>junit5</artifactId>
+      <version>4.7.7</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
