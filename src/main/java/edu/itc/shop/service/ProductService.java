@@ -64,9 +64,7 @@ public class ProductService {
     @Transactional
     public ProductDto restock(long id, int delta) {
         Product product = repo.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-        // how many units are on the shelf just before the last requested unit is taken
-        int beforeLastUnit = product.stock() + delta + 1;
-        if (beforeLastUnit < 0) {
+        if (product.stock() + delta < 0) {
             throw new InsufficientStockException(id, product.stock(), -delta);
         }
         product.changeStock(delta);
