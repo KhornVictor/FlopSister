@@ -22,6 +22,7 @@
     <!-- Empty on purpose. It lets you write @{argLine} in the Surefire configuration (Task 3 hint)
          before JaCoCo exists; JaCoCo's prepare-agent fills it in Task 5. -->
     <argLine/>
+    <excludedGroups>e2e</excludedGroups>
   </properties>
 
   <dependencies>
@@ -143,6 +144,21 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-resttestclient</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- ===== Challenge dependencies ===== -->
+    <!-- Consumer-driven contract tests (Pact JVM) -->
+    <dependency>
+      <groupId>au.com.dius.pact.consumer</groupId>
+      <artifactId>junit5</artifactId>
+      <version>4.7.7</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- End-to-end browser tests (Playwright for Java; matches pre-installed chromium-1194) -->
+    <dependency>
+      <groupId>com.microsoft.playwright</groupId>
+      <artifactId>playwright</artifactId>
+      <version>1.56.0</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
