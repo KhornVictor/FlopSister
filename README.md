@@ -4,8 +4,13 @@ The starter project of **Lab-06: Testing in Java Web Applications (JUnit, Mockit
 
 It is a small shop application that works, and it has **no tests at all**. Writing them is the lab:
 `src/test` is empty on purpose.
+The application includes 258 tests covering unit testing,
+parameterized testing, Mockito, Spring Boot slice testing,
+and integration testing.
 
-> CI status: _add the link to your green GitHub Actions run here (Task 5)._
+JaCoCo enforces a minimum of 80% line coverage.
+The achieved line coverage is 88.52%.
+> CI status: [Passing — GitHub Actions](https://github.com/KhornVictor/FlopSister/actions/runs/50953084364)
 
 ## What you need
 
